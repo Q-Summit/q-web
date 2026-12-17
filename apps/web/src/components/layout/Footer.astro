@@ -11,6 +11,8 @@ import IconTikTok from "../icons/IconTikTok.astro";
 import IconInstagram from "../icons/IconInstagram.astro";
 import IconLinkedIn from "../icons/IconLinkedIn.astro";
 import IconYouTube from "../icons/IconYouTube.astro";
+import IconMail from "../icons/IconMail.astro";
+import { NEWSLETTER_PATH } from "../../lib/newsletter-signup";
 
 const { footer } = await getSiteSettings();
 const { tagline, links, socialLinks, copyrightHolder } = footer;
@@ -61,6 +63,19 @@ function iconFor(platform: string) {
         <nav aria-label="Social media" class="footer-col">
           <p class="footer-heading">Stay Updated</p>
           <ul>
+            {
+              /* The newsletter signup is ours, not a social profile, so it
+                 is written here rather than in the CMS social links, and
+                 opens in the same tab. */
+            }
+            <li>
+              <a href={NEWSLETTER_PATH} class="social-link">
+                <span class="social-icon" aria-hidden="true">
+                  <IconMail />
+                </span>
+                <span>Newsletter</span>
+              </a>
+            </li>
             {
               socialLinks.map((link) => {
                 const Icon = iconFor(link.platform);
