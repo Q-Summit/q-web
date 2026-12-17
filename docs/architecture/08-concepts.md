@@ -39,7 +39,7 @@ The standing rules of the system, set by [ADR-0002](../decisions/0002-payload-cm
 
 ## Crosscutting rules
 
-- No cookies, no third-party CDNs, no consent-requiring embeds; every asset is self-hosted. This keeps the site consent-banner-free ([ADR-0003](../decisions/0003-posthog-cookieless-analytics.md)) and it is a review gate, not a preference.
+- No cookies, no third-party CDNs, no consent-requiring embeds; every asset is self-hosted. This keeps the site consent-banner-free ([ADR-0003](../decisions/0003-posthog-cookieless-analytics.md)) and it is a review gate, not a preference. The one runtime request to another host is the newsletter form's, to Q-Summit's own newsletter server, only when a visitor sends it ([ADR-0011](../decisions/0011-newsletter-signup-endpoint.md)).
 - Personal data in the CMS (speakers, team, contact persons) must stay answerable, exportable, and deletable per GDPR; DPAs with sub-processors are tracked offsite.
 - Published URLs are permanent: when a page moves or goes offline, add an explicit redirect in the site config (`redirects` in `apps/web/astro.config.mjs`) in the same PR; never leave a dead public path. That one map drives the dev server, the static fallback page, and `dist/_redirects`, which Cloudflare's asset layer turns into a real HTTP redirect in production. `/program/` is redirected to the homepage this way (302, the page returns later), and so is `/whyq/`, whose overview gave way to the four audience pages under it (302 to the audience tiles on the homepage, `/#why-attend`).
 - The site never fetches from the CMS at runtime; all content is baked in at build time.

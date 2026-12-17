@@ -1,0 +1,43 @@
+---
+// /newsletter: the Q-Summit newsletter signup (ADR-0011). One page section
+// with the opener and the form card; the form posts to the Q-Summit
+// newsletter server, which sends the double opt-in confirmation mail. The
+// URL is written once, as NEWSLETTER_PATH in lib/newsletter-signup.ts (the
+// footer links here).
+import Base from "../layouts/Base.astro";
+import Container from "../components/ui/Container.astro";
+import NewsletterSignup from "../components/newsletter/NewsletterSignup.astro";
+import Section from "../components/ui/Section.astro";
+import SectionHeader from "../components/ui/SectionHeader.astro";
+import { SIGNUP_COPY } from "../lib/newsletter-signup";
+
+const copy = SIGNUP_COPY.en;
+---
+
+<Base
+  title="Newsletter"
+  description="Programme highlights, new speakers and ticket phases of Q-Summit, straight to your inbox."
+  noindex
+>
+  {
+    /* noindex until the newsletter launches (the privacy policy names the
+       newsletter service, and the server's double opt-in is live). Remove
+       this prop then; the sitemap and the route table in lib/llms.ts follow
+       in the same change. */
+  }
+  <Section>
+    <Container>
+      {
+        /* The page's opener is the section header (DESIGN.md LAYOUT-4) with
+           the page's one h1 instead of the usual h2: it is the only heading
+           above the form, so the document outline starts here. */
+      }
+      <SectionHeader>
+        <p class="u-eyebrow">{copy.eyebrow}</p>
+        <h1>{copy.heading}</h1>
+        <p>{copy.intro}</p>
+      </SectionHeader>
+      <NewsletterSignup />
+    </Container>
+  </Section>
+</Base>

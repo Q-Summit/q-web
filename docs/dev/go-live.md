@@ -44,6 +44,7 @@ Set in the Workers Builds environment, not in code:
 | `CMS_URL` | Published CMS origin (HTTPS) |
 | `PUBLIC_CMS_URL` | CMS origin baked into the client at build time (Live Preview origin check); omitting it silently bakes `http://localhost:3000` |
 | `PUBLIC_POSTHOG_KEY` | PostHog project API key (`phc_...`, public by design). Enables the cookieless analytics client; turn-on and rollback are in [PostHog analytics](#posthog-analytics) below. Omitting it builds a site that sends nothing |
+| `PUBLIC_NEWSLETTER_API` | Optional. Origin of the newsletter signup endpoint the `/newsletter/` form posts to ([ADR-0011](../decisions/0011-newsletter-signup-endpoint.md)). Leave unset in production: the default is `https://newsletter.q-summit.com` |
 
 Real content is never committed to git. Production Workers Builds run in CMS mode: set `CONTENT_SOURCE=cms`, `CMS_URL`, and `PUBLIC_CMS_URL` in the Workers Builds env (`apps/web/.env.workers.example`) from the very first production deploy. The CMS on Vercel, seeded and published, is a hard prerequisite for the first site deploy. CI and fresh clones build from the committed fake fixture (`apps/web/test/fixtures/ci-content/`, regenerated with `pnpm content:fixture -- --from <snapshot dir>`); a real JSON build needs a maintainer-held content snapshot restored at `apps/web/content/` (gitignored). Workers Builds runs `wrangler deploy` on every merge to `main`; do not deploy by hand. A manual `wrangler deploy` stays human break-glass only and never runs from agent workflows.
 

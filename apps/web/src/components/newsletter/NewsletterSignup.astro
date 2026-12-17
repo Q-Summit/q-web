@@ -1,0 +1,335 @@
+---
+// The newsletter signup form (ADR-0011): email, an optional first name, one
+// unticked consent box and the subscribe button, on one card (DESIGN.md
+// COMP-2). No embedded third-party form: the markup is ours and the script
+// (newsletter.client.ts) posts JSON straight from the browser to the
+// Q-Summit newsletter server, which starts the double opt-in.
+//
+// Semantics: a real <form> with real <label>s and a native checkbox. Each
+// error sits under its field, wired with aria-describedby and aria-invalid,
+// so it is text, never only a color. Errors that belong to no field, and the
+// progress while sending, go to one polite live region. On success the form
+// leaves and the "check your inbox" panel takes focus.
+//
+// The spam check is a self-hosted Altcha proof of work, solved invisibly in
+// the browser when the visitor sends the form. It sets no cookie and loads
+// nothing from a third party (the challenge comes from the newsletter
+// server). Without JavaScript the form cannot send (there is no server-side
+// fallback on a static site), so the script removes the notice that says so.
+import Button from "../ui/Button.astro";
+import IconArrowRight from "../icons/IconArrowRight.astro";
+import {
+  NAME_MAX,
+  PRIVACY_POLICY_PATH,
+  signupCopy,
+  type SignupLang,
+} from "../../lib/newsletter-signup";
+
+interface Props {
+  /** Prefix for element ids, so two forms can share a page. */
+  id?: string;
+  /** Copy language; English is the site default. */
+  lang?: SignupLang;
+}
+
+const { id = "newsletter", lang = "en" } = Astro.props;
+const copy = signupCopy(lang);
+const ids = {
+  email: `${id}-email`,
+  emailError: `${id}-email-error`,
+  name: `${id}-name`,
+  nameError: `${id}-name-error`,
+  consent: `${id}-consent`,
+  consentError: `${id}-consent-error`,
+  status: `${id}-status`,
+  successTitle: `${id}-success-title`,
+};
+---
+
+<div class="nl-card" data-newsletter lang={lang}>
+  <form
+    class="nl-form"
+    method="post"
+    novalidate
+    data-newsletter-form
+    data-lang={lang}
+    aria-describedby={ids.status}
+  >
+    <div class="nl-field" data-field="email">
+      <label class="nl-label" for={ids.email}>{copy.emailLabel}</label>
+      <input
+        class="nl-input"
+        id={ids.email}
+        name="email"
+        type="email"
+        inputmode="email"
+        autocomplete="email"
+        autocapitalize="off"
+        spellcheck="false"
+        placeholder={copy.emailPlaceholder}
+        required
+        aria-describedby={ids.emailError}
+      />
+      <p class="nl-error" id={ids.emailError} data-error hidden></p>
+    </div>
+
+    <div class="nl-field" data-field="name">
+      <label class="nl-label" for={ids.name}>
+        {copy.nameLabel}
+        <span class="nl-optional">{copy.optional}</span>
+      </label>
+      <input
+        class="nl-input"
+        id={ids.name}
+        name="name"
+        type="text"
+        autocomplete="given-name"
+        maxlength={NAME_MAX}
+        placeholder={copy.namePlaceholder}
+        aria-describedby={ids.nameError}
+      />
+      <p class="nl-error" id={ids.nameError} data-error hidden></p>
+    </div>
+
+    {
+      /* Honeypot: hidden from sight, from assistive technology and from the
+         tab order, so only a bot fills it. The server drops any signup that
+         arrives with it set. */
+    }
+    <div class="nl-trap" aria-hidden="true">
+      <label>
+        Website
+        <input type="text" name="website" tabindex="-1" autocomplete="off" />
+      </label>
+    </div>
+
+    <div class="nl-consent" data-field="consent">
+      <div class="nl-check">
+        <input
+          class="nl-checkbox"
+          id={ids.consent}
+          name="consent"
+          type="checkbox"
+          required
+          aria-describedby={ids.consentError}
+        />
+        <label for={ids.consent}>
+          {copy.consentBefore}{" "}
+          <a href={PRIVACY_POLICY_PATH} target="_blank" rel="noopener">
+            {copy.consentLink}<span class="u-visually-hidden">
+              {" "}{copy.newTab}</span
+            ></a
+          >{copy.consentAfter}
+        </label>
+      </div>
+      <p class="nl-error" id={ids.consentError} data-error hidden></p>
+    </div>
+
+    <div class="nl-actions">
+      <Button type="submit" data-submit>
+        <span data-submit-label>{copy.submit}</span>
+        <span class="button-arrow" aria-hidden="true"><IconArrowRight /></span>
+      </Button>
+      <p
+        class="nl-status"
+        id={ids.status}
+        role="status"
+        aria-live="polite"
+        data-status
+      >
+        <noscript>JavaScript is needed to send this form.</noscript>
+      </p>
+    </div>
+  </form>
+
+  <div
+    class="nl-success"
+    data-success
+    hidden
+    role="region"
+    aria-labelledby={ids.successTitle}
+  >
+    <h2 class="nl-success-title" id={ids.successTitle} tabindex="-1">
+      {copy.successTitle}
+    </h2>
+    <p data-success-text></p>
+    <Button type="button" variant="secondary" small data-again>
+      {copy.again}
+    </Button>
+  </div>
+
+  {
+    /* The invisible Altcha widget is mounted here, outside the form, so it
+       never hooks the form's own submit (the script drives it). */
+  }
+  <div class="nl-captcha" data-captcha-host></div>
+</div>
+
+<style>
+  /* One card on the page ground (DESIGN.md COMP-2): card radius, hairline
+     border, no shadow (DEPTH-1 says hairline first). Width is a text
+     measure inside the page container, not a section width (LAYOUT-2). */
+  .nl-card {
+    max-width: var(--container-small);
+    margin-inline: auto;
+    padding: var(--space-lg);
+    background-color: var(--color-background);
+    border: 1px solid var(--color-neutral-lighter);
+    border-radius: var(--radius-card);
+  }
+
+  .nl-form {
+    display: grid;
+    gap: var(--space-md);
+  }
+
+  .nl-form[hidden] {
+    display: none;
+  }
+
+  .nl-field {
+    display: grid;
+    gap: var(--space-2xs);
+  }
+
+  .nl-label {
+    font-size: var(--text-size-small);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-heading);
+  }
+
+  .nl-optional {
+    font-weight: var(--font-weight-regular);
+    color: var(--color-neutral);
+  }
+
+  .nl-input {
+    width: 100%;
+    padding: var(--space-xs) var(--space-sm);
+    font: inherit;
+    font-size: var(--text-size-regular);
+    color: var(--color-text);
+    background-color: var(--color-background);
+    border: 1px solid var(--color-neutral-light);
+    border-radius: var(--radius-button);
+    transition: border-color var(--duration-hover) var(--ease-snappy);
+  }
+
+  .nl-input::placeholder {
+    color: var(--color-neutral);
+  }
+
+  @media (hover: hover) {
+    .nl-input:hover {
+      border-color: var(--color-neutral-dark);
+    }
+  }
+
+  .nl-input:focus-visible {
+    border-color: var(--color-primary);
+  }
+
+  .nl-input[aria-invalid="true"] {
+    border-color: var(--color-error);
+  }
+
+  /* DESIGN.md MOTION-2: reduced motion means no transition at all. */
+  @media (prefers-reduced-motion: reduce) {
+    .nl-input {
+      transition: none;
+    }
+  }
+
+  .nl-check {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--space-xs);
+    align-items: start;
+    font-size: var(--text-size-small);
+    color: var(--color-neutral-dark);
+  }
+
+  .nl-checkbox {
+    width: 1.25rem;
+    height: 1.25rem;
+    margin: 0.1rem 0 0;
+    accent-color: var(--color-primary);
+  }
+
+  .nl-check label {
+    line-height: 1.6;
+  }
+
+  .nl-check a {
+    color: var(--color-primary);
+  }
+
+  .nl-error {
+    margin: 0;
+    padding: var(--space-2xs) var(--space-xs);
+    font-size: var(--text-size-small);
+    color: var(--color-error);
+    background-color: var(--color-error-light);
+    border-radius: var(--radius-button);
+  }
+
+  .nl-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-sm) var(--space-md);
+  }
+
+  .nl-status {
+    margin: 0;
+    font-size: var(--text-size-small);
+    color: var(--color-neutral-dark);
+  }
+
+  .nl-status[data-tone="error"] {
+    color: var(--color-error);
+  }
+
+  .nl-success {
+    display: grid;
+    gap: var(--space-sm);
+    justify-items: start;
+  }
+
+  .nl-success[hidden] {
+    display: none;
+  }
+
+  /* A real heading for the panel, at the h5 step so it does not outrank
+     the page heading above the card (DESIGN.md TYPE-1 exception: the level
+     is semantic, the size follows the card). */
+  .nl-success-title {
+    margin: 0;
+    font-size: var(--heading-h5-size);
+  }
+
+  .nl-success-title:focus {
+    outline: none;
+  }
+
+  .nl-success p {
+    margin: 0;
+    color: var(--color-neutral-dark);
+  }
+
+  .nl-trap {
+    position: absolute;
+    left: -10000px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  .nl-captcha {
+    display: contents;
+  }
+</style>
+
+<script>
+  import "./newsletter.client";
+</script>
