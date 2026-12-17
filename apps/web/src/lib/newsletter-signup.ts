@@ -53,9 +53,31 @@ export type SignupLang = "en" | "de";
 export const SIGNUP_COPY = {
   en: {
     eyebrow: "Newsletter",
-    heading: "Stay in the loop",
+    heading: "Stay in the loop.",
+    /** Second line of the headline, in the baby blue (DESIGN.md INQUIRY-1). */
+    headingMuted: "Straight to your inbox.",
     intro:
       "Programme highlights, new speakers and ticket phases, straight to your inbox. A few mails a month at most.",
+    formTitle: "Newsletter signup",
+    perksTitle: "What you get",
+    perks: [
+      {
+        key: "speakers",
+        title: "New speakers first",
+        copy: "Hear who takes the stage before we post it anywhere else.",
+      },
+      {
+        key: "tickets",
+        title: "Every ticket phase",
+        copy: "A heads-up before each price step, so you never miss the best one.",
+      },
+      {
+        key: "programme",
+        title: "Programme highlights",
+        copy: "Keynotes, Qube pitches, workshops and Q\u2011Hack, as they are confirmed.",
+      },
+    ],
+    cadence: "A few mails a month at most. Unsubscribe with one click.",
     emailLabel: "Email",
     emailPlaceholder: "you@example.com",
     nameLabel: "First name",

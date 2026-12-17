@@ -81,8 +81,12 @@ function init(root: HTMLElement) {
   const submitLabel = root.querySelector<HTMLElement>("[data-submit-label]");
   const again = root.querySelector<HTMLButtonElement>("[data-again]");
   const captchaHost = root.querySelector<HTMLElement>("[data-captcha-host]");
+  // What leaves on success: the whole card body (panel and form), or just
+  // the form where there is no wrapper.
+  const body = root.querySelector<HTMLElement>("[data-signup-body]") ?? form;
   if (
     !form ||
+    !body ||
     !success ||
     !successText ||
     !status ||
@@ -130,19 +134,25 @@ function init(root: HTMLElement) {
 
   function fieldParts(field: SignupField) {
     const wrap = form!.querySelector<HTMLElement>(`[data-field="${field}"]`);
+    const error = wrap?.querySelector<HTMLElement>("[data-error]") ?? null;
     return {
+      wrap,
       input: wrap?.querySelector<HTMLInputElement>("input") ?? null,
-      error: wrap?.querySelector<HTMLElement>("[data-error]") ?? null,
+      error,
+      // The message goes into its text slot, next to the error mark.
+      errorText:
+        error?.querySelector<HTMLElement>("[data-error-text]") ?? error,
     };
   }
 
   function clearErrors() {
     for (const field of ["email", "name", "consent"] as const) {
-      const { input, error } = fieldParts(field);
+      const { wrap, input, error, errorText } = fieldParts(field);
+      wrap?.classList.remove("has-error");
       input?.removeAttribute("aria-invalid");
-      if (error) {
+      if (error && errorText) {
         error.hidden = true;
-        error.textContent = "";
+        errorText.textContent = "";
       }
     }
     setStatus("");
@@ -158,9 +168,10 @@ function init(root: HTMLElement) {
         setStatus(message, "error");
         continue;
       }
-      const { input, error } = fieldParts(field);
-      if (error && error.hidden) {
-        error.textContent = message;
+      const { wrap, input, error, errorText } = fieldParts(field);
+      wrap?.classList.add("has-error");
+      if (error && errorText && error.hidden) {
+        errorText.textContent = message;
         error.hidden = false;
       }
       input?.setAttribute("aria-invalid", "true");
@@ -232,8 +243,12 @@ function init(root: HTMLElement) {
 
     setStatus("");
     successText!.textContent = successMessage(copy, values.email);
-    form!.hidden = true;
+    // The card keeps the form's height (up to a cap, inquiry-theme.css), so
+    // the "check your inbox" screen sits calmly where the form was.
+    root.style.setProperty("--inq-sent-height", `${root.offsetHeight}px`);
+    body!.hidden = true;
     success!.hidden = false;
+    root.classList.add("is-sent");
     success!.querySelector<HTMLElement>("h2")?.focus();
   }
 
@@ -244,8 +259,10 @@ function init(root: HTMLElement) {
   again?.addEventListener("click", () => {
     form.reset();
     clearErrors();
+    root.classList.remove("is-sent");
+    root.style.removeProperty("--inq-sent-height");
     success.hidden = true;
-    form.hidden = false;
+    body.hidden = false;
     fieldParts("email").input?.focus();
   });
 }

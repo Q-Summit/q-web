@@ -1,23 +1,32 @@
 ---
-// The newsletter signup form (ADR-0011): email, an optional first name, one
-// unticked consent box and the subscribe button, on one card (DESIGN.md
-// COMP-2). No embedded third-party form: the markup is ours and the script
+// The newsletter signup form (ADR-0011) in the partner inquiry's form system
+// (DESIGN.md INQUIRY-1): one white card on the 2027 night ground, what the
+// newsletter brings on a pale panel beside the form, the flat fields, the navy
+// consent box and the navy glass send button. After a successful signup the
+// card turns into the "check your inbox" screen with the envelope badge.
+//
+// No embedded third-party form: the markup is ours and the script
 // (newsletter.client.ts) posts JSON straight from the browser to the
 // Q-Summit newsletter server, which starts the double opt-in.
 //
 // Semantics: a real <form> with real <label>s and a native checkbox. Each
 // error sits under its field, wired with aria-describedby and aria-invalid,
-// so it is text, never only a color. Errors that belong to no field, and the
-// progress while sending, go to one polite live region. On success the form
-// leaves and the "check your inbox" panel takes focus.
+// so it is text with a mark, never only a color. Errors that belong to no
+// field, and the progress while sending, go to one polite live region. On
+// success the form leaves and the "check your inbox" heading takes focus.
 //
 // The spam check is a self-hosted Altcha proof of work, solved invisibly in
 // the browser when the visitor sends the form. It sets no cookie and loads
 // nothing from a third party (the challenge comes from the newsletter
 // server). Without JavaScript the form cannot send (there is no server-side
 // fallback on a static site), so the script removes the notice that says so.
-import Button from "../ui/Button.astro";
+import "../inquiry/inquiry-theme.css";
 import IconArrowRight from "../icons/IconArrowRight.astro";
+import IconCalendar from "../icons/IconCalendar.astro";
+import IconCheck from "../icons/IconCheck.astro";
+import IconMail from "../icons/IconMail.astro";
+import IconMic from "../icons/IconMic.astro";
+import IconTicket from "../icons/IconTicket.astro";
 import {
   NAME_MAX,
   PRIVACY_POLICY_PATH,
@@ -35,6 +44,8 @@ interface Props {
 const { id = "newsletter", lang = "en" } = Astro.props;
 const copy = signupCopy(lang);
 const ids = {
+  formTitle: `${id}-form-title`,
+  perksTitle: `${id}-perks-title`,
   email: `${id}-email`,
   emailError: `${id}-email-error`,
   name: `${id}-name`,
@@ -44,118 +55,180 @@ const ids = {
   status: `${id}-status`,
   successTitle: `${id}-success-title`,
 };
+const perkIcons = {
+  speakers: IconMic,
+  tickets: IconTicket,
+  programme: IconCalendar,
+} as const;
 ---
 
-<div class="nl-card" data-newsletter lang={lang}>
-  <form
-    class="nl-form"
-    method="post"
-    novalidate
-    data-newsletter-form
-    data-lang={lang}
-    aria-describedby={ids.status}
-  >
-    <div class="nl-field" data-field="email">
-      <label class="nl-label" for={ids.email}>{copy.emailLabel}</label>
-      <input
-        class="nl-input"
-        id={ids.email}
-        name="email"
-        type="email"
-        inputmode="email"
-        autocomplete="email"
-        autocapitalize="off"
-        spellcheck="false"
-        placeholder={copy.emailPlaceholder}
-        required
-        aria-describedby={ids.emailError}
-      />
-      <p class="nl-error" id={ids.emailError} data-error hidden></p>
-    </div>
+<section
+  class="inq-card nl-card"
+  data-newsletter
+  lang={lang}
+  aria-labelledby={ids.formTitle}
+>
+  <div class="nl-grid" data-signup-body>
+    <form
+      class="nl-form"
+      method="post"
+      novalidate
+      data-newsletter-form
+      data-lang={lang}
+      aria-labelledby={ids.formTitle}
+      aria-describedby={ids.status}
+    >
+      <h2 class="u-visually-hidden" id={ids.formTitle}>{copy.formTitle}</h2>
+      <div class="nl-fields">
+        <div class="inq-field" data-field="email">
+          <label class="inq-label" for={ids.email}>{copy.emailLabel}</label>
+          <input
+            class="inq-input"
+            id={ids.email}
+            name="email"
+            type="email"
+            inputmode="email"
+            autocomplete="email"
+            autocapitalize="off"
+            spellcheck="false"
+            placeholder={copy.emailPlaceholder}
+            required
+            aria-describedby={ids.emailError}
+          />
+          <p class="inq-error" id={ids.emailError} data-error hidden>
+            <span class="inq-error-icon" aria-hidden="true">!</span>
+            <span data-error-text></span>
+          </p>
+        </div>
 
-    <div class="nl-field" data-field="name">
-      <label class="nl-label" for={ids.name}>
-        {copy.nameLabel}
-        <span class="nl-optional">{copy.optional}</span>
-      </label>
-      <input
-        class="nl-input"
-        id={ids.name}
-        name="name"
-        type="text"
-        autocomplete="given-name"
-        maxlength={NAME_MAX}
-        placeholder={copy.namePlaceholder}
-        aria-describedby={ids.nameError}
-      />
-      <p class="nl-error" id={ids.nameError} data-error hidden></p>
-    </div>
+        <div class="inq-field" data-field="name">
+          <label class="inq-label" for={ids.name}>
+            {copy.nameLabel}{" "}
+            <span class="inq-optional">{copy.optional}</span>
+          </label>
+          <input
+            class="inq-input"
+            id={ids.name}
+            name="name"
+            type="text"
+            autocomplete="given-name"
+            maxlength={NAME_MAX}
+            placeholder={copy.namePlaceholder}
+            aria-describedby={ids.nameError}
+          />
+          <p class="inq-error" id={ids.nameError} data-error hidden>
+            <span class="inq-error-icon" aria-hidden="true">!</span>
+            <span data-error-text></span>
+          </p>
+        </div>
+      </div>
 
-    {
-      /* Honeypot: hidden from sight, from assistive technology and from the
-         tab order, so only a bot fills it. The server drops any signup that
-         arrives with it set. */
-    }
-    <div class="nl-trap" aria-hidden="true">
-      <label>
-        Website
-        <input type="text" name="website" tabindex="-1" autocomplete="off" />
-      </label>
-    </div>
-
-    <div class="nl-consent" data-field="consent">
-      <div class="nl-check">
-        <input
-          class="nl-checkbox"
-          id={ids.consent}
-          name="consent"
-          type="checkbox"
-          required
-          aria-describedby={ids.consentError}
-        />
-        <label for={ids.consent}>
-          {copy.consentBefore}{" "}
-          <a href={PRIVACY_POLICY_PATH} target="_blank" rel="noopener">
-            {copy.consentLink}<span class="u-visually-hidden">
-              {" "}{copy.newTab}</span
-            ></a
-          >{copy.consentAfter}
+      {
+        /* Honeypot: hidden from sight, from assistive technology and from the
+           tab order, so only a bot fills it. The server drops any signup that
+           arrives with it set. */
+      }
+      <div class="nl-trap" aria-hidden="true">
+        <label>
+          Website
+          <input type="text" name="website" tabindex="-1" autocomplete="off" />
         </label>
       </div>
-      <p class="nl-error" id={ids.consentError} data-error hidden></p>
-    </div>
 
-    <div class="nl-actions">
-      <Button type="submit" data-submit>
-        <span data-submit-label>{copy.submit}</span>
-        <span class="button-arrow" aria-hidden="true"><IconArrowRight /></span>
-      </Button>
-      <p
-        class="nl-status"
-        id={ids.status}
-        role="status"
-        aria-live="polite"
-        data-status
-      >
-        <noscript>JavaScript is needed to send this form.</noscript>
-      </p>
-    </div>
-  </form>
+      <div class="inq-consent nl-consent" data-field="consent">
+        <label class="inq-check" for={ids.consent}>
+          <input
+            class="u-visually-hidden"
+            id={ids.consent}
+            name="consent"
+            type="checkbox"
+            required
+            aria-describedby={ids.consentError}
+          />
+          <span class="inq-check-box" aria-hidden="true">
+            <span class="inq-bubbles"><i></i><i></i><i></i><i></i></span>
+            <IconCheck size={16} />
+          </span>
+          <span class="nl-consent-text">
+            {copy.consentBefore}{" "}
+            <a href={PRIVACY_POLICY_PATH} target="_blank" rel="noopener">
+              {copy.consentLink}<span class="u-visually-hidden">
+                {" "}{copy.newTab}</span
+              ></a
+            >{copy.consentAfter}
+          </span>
+        </label>
+        <p class="inq-error" id={ids.consentError} data-error hidden>
+          <span class="inq-error-icon" aria-hidden="true">!</span>
+          <span data-error-text></span>
+        </p>
+      </div>
+
+      <div class="nl-actions">
+        <button
+          class="button is-glass inq-submit"
+          type="submit"
+          data-glass-press
+          data-submit
+        >
+          <span class="glass-light" aria-hidden="true"></span>
+          <span data-submit-label>{copy.submit}</span>
+          <span class="button-arrow" aria-hidden="true"><IconArrowRight /></span
+          >
+        </button>
+        <p
+          class="inq-alt nl-status"
+          id={ids.status}
+          role="status"
+          aria-live="polite"
+          data-status
+        >
+          <noscript>JavaScript is needed to send this form.</noscript>
+        </p>
+      </div>
+    </form>
+
+    <aside class="nl-perks" aria-labelledby={ids.perksTitle}>
+      <h2 class="nl-perks-title" id={ids.perksTitle}>{copy.perksTitle}</h2>
+      <ul class="nl-perk-list">
+        {
+          copy.perks.map((perk) => {
+            const Icon = perkIcons[perk.key];
+            return (
+              <li class="nl-perk">
+                <span class="nl-perk-mark" aria-hidden="true">
+                  <Icon />
+                </span>
+                <span>
+                  <span class="nl-perk-title">{perk.title}</span>
+                  <span class="nl-perk-copy">{perk.copy}</span>
+                </span>
+              </li>
+            );
+          })
+        }
+      </ul>
+      <p class="nl-perks-note">{copy.cadence}</p>
+    </aside>
+  </div>
 
   <div
-    class="nl-success"
+    class="inq-thanks"
     data-success
     hidden
     role="region"
     aria-labelledby={ids.successTitle}
   >
-    <h2 class="nl-success-title" id={ids.successTitle} tabindex="-1">
+    <span class="inq-thanks-mark" aria-hidden="true"><IconMail /></span>
+    <h2 class="inq-thanks-title" id={ids.successTitle} tabindex="-1">
       {copy.successTitle}
     </h2>
-    <p data-success-text></p>
-    <Button type="button" variant="secondary" small data-again>
-      {copy.again}
-    </Button>
+    <p class="inq-thanks-copy" data-success-text></p>
+    <div class="inq-thanks-actions">
+      <button class="inq-thanks-link is-quiet" type="button" data-again>
+        {copy.again}
+      </button>
+    </div>
   </div>
 
   {
@@ -163,114 +236,120 @@ const ids = {
        never hooks the form's own submit (the script drives it). */
   }
   <div class="nl-captcha" data-captcha-host></div>
-</div>
+</section>
 
 <style>
-  /* One card on the page ground (DESIGN.md COMP-2): card radius, hairline
-     border, no shadow (DEPTH-1 says hairline first). Width is a text
-     measure inside the page container, not a section width (LAYOUT-2). */
-  .nl-card {
-    max-width: var(--container-small);
-    margin-inline: auto;
+  /* DESIGN.md INQUIRY-1: the newsletter card is the inquiry card
+     (inquiry-theme.css) with two columns from tablet landscape up: the form,
+     and what the newsletter brings on a pale panel beside it. One column
+     below, the form first so a phone reaches it right under the headline;
+     the reading order is the visual order at every width. Headings restate
+     their size because the card sets its own scale (INQUIRY-1 lifts TYPE-1). */
+  .nl-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-lg);
+  }
+
+  .nl-grid[hidden] {
+    display: none;
+  }
+
+  @media (min-width: 900px) {
+    .nl-grid {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: var(--space-xl);
+      align-items: stretch;
+    }
+  }
+
+  .nl-perks {
+    display: flex;
+    flex-direction: column;
     padding: var(--space-lg);
-    background-color: var(--color-background);
-    border: 1px solid var(--color-neutral-lighter);
-    border-radius: var(--radius-card);
+    border: 1px solid var(--inq-line);
+    border-radius: var(--radius-ticket-panel);
+    background: var(--inq-pale);
+  }
+
+  .nl-perks-title {
+    margin: 0 0 var(--space-md);
+    color: var(--inq-ink);
+    font-size: var(--text-size-large);
+    line-height: 1.3;
+  }
+
+  .nl-perk-list {
+    display: grid;
+    gap: var(--space-md);
+    margin: 0 0 var(--space-md);
+    padding: 0;
+    list-style: none;
+  }
+
+  .nl-perk {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--space-sm);
+    align-items: start;
+  }
+
+  /* A round navy badge per promise, the thank-you badge in small. */
+  .nl-perk-mark {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    aspect-ratio: 1;
+    border-radius: var(--radius-circle);
+    background: var(--inq-navy-fill);
+    color: var(--color-white);
+  }
+
+  .nl-perk-mark :global(svg) {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  .nl-perk-title {
+    display: block;
+    color: var(--inq-ink);
+    font-weight: var(--font-weight-semibold);
+    line-height: 1.4;
+  }
+
+  .nl-perk-copy {
+    display: block;
+    margin-top: 0.15rem;
+    color: var(--inq-caption);
+    font-size: var(--text-size-small);
+    line-height: 1.5;
+  }
+
+  /* The cadence closes the panel at its foot, under a hairline. */
+  .nl-perks-note {
+    margin: auto 0 0;
+    padding-top: var(--space-md);
+    border-top: 1px solid var(--inq-line);
+    color: var(--inq-caption);
+    font-size: var(--text-size-small);
   }
 
   .nl-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+    min-width: 0;
+  }
+
+  .nl-fields {
     display: grid;
     gap: var(--space-md);
   }
 
-  .nl-form[hidden] {
-    display: none;
-  }
-
-  .nl-field {
-    display: grid;
-    gap: var(--space-2xs);
-  }
-
-  .nl-label {
-    font-size: var(--text-size-small);
-    font-weight: var(--font-weight-semibold);
-    color: var(--color-heading);
-  }
-
-  .nl-optional {
-    font-weight: var(--font-weight-regular);
-    color: var(--color-neutral);
-  }
-
-  .nl-input {
-    width: 100%;
-    padding: var(--space-xs) var(--space-sm);
-    font: inherit;
-    font-size: var(--text-size-regular);
-    color: var(--color-text);
-    background-color: var(--color-background);
-    border: 1px solid var(--color-neutral-light);
-    border-radius: var(--radius-button);
-    transition: border-color var(--duration-hover) var(--ease-snappy);
-  }
-
-  .nl-input::placeholder {
-    color: var(--color-neutral);
-  }
-
-  @media (hover: hover) {
-    .nl-input:hover {
-      border-color: var(--color-neutral-dark);
-    }
-  }
-
-  .nl-input:focus-visible {
-    border-color: var(--color-primary);
-  }
-
-  .nl-input[aria-invalid="true"] {
-    border-color: var(--color-error);
-  }
-
-  /* DESIGN.md MOTION-2: reduced motion means no transition at all. */
-  @media (prefers-reduced-motion: reduce) {
-    .nl-input {
-      transition: none;
-    }
-  }
-
-  .nl-check {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    gap: var(--space-xs);
-    align-items: start;
-    font-size: var(--text-size-small);
-    color: var(--color-neutral-dark);
-  }
-
-  .nl-checkbox {
-    width: 1.25rem;
-    height: 1.25rem;
-    margin: 0.1rem 0 0;
-    accent-color: var(--color-primary);
-  }
-
-  .nl-check label {
-    line-height: 1.6;
-  }
-
-  .nl-check a {
-    color: var(--color-primary);
-  }
-
-  .nl-error {
-    margin: 0;
-    padding: var(--space-2xs) var(--space-xs);
-    font-size: var(--text-size-small);
-    color: var(--color-error);
-    background-color: var(--color-error-light);
-    border-radius: var(--radius-button);
+  /* The consent text is the legal wording (CONSENT_VERSION), so it stays
+     whole; the caption blue keeps it quieter than the fields above. */
+  .nl-consent-text {
+    color: var(--inq-caption);
   }
 
   .nl-actions {
@@ -278,43 +357,28 @@ const ids = {
     flex-wrap: wrap;
     align-items: center;
     gap: var(--space-sm) var(--space-md);
+    margin-top: var(--space-2xs);
   }
 
-  .nl-status {
-    margin: 0;
-    font-size: var(--text-size-small);
-    color: var(--color-neutral-dark);
+  .nl-status:empty {
+    display: none;
   }
 
   .nl-status[data-tone="error"] {
     color: var(--color-error);
+    font-weight: var(--font-weight-medium);
   }
 
-  .nl-success {
-    display: grid;
-    gap: var(--space-sm);
-    justify-items: start;
-  }
+  @media (max-width: 767px) {
+    /* The send button spans the card, as in the inquiry form. */
+    .nl-actions {
+      align-items: stretch;
+      flex-direction: column;
+    }
 
-  .nl-success[hidden] {
-    display: none;
-  }
-
-  /* A real heading for the panel, at the h5 step so it does not outrank
-     the page heading above the card (DESIGN.md TYPE-1 exception: the level
-     is semantic, the size follows the card). */
-  .nl-success-title {
-    margin: 0;
-    font-size: var(--heading-h5-size);
-  }
-
-  .nl-success-title:focus {
-    outline: none;
-  }
-
-  .nl-success p {
-    margin: 0;
-    color: var(--color-neutral-dark);
+    .nl-actions .inq-submit {
+      width: 100%;
+    }
   }
 
   .nl-trap {

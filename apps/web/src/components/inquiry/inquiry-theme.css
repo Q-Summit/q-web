@@ -1,7 +1,8 @@
 /*
  * Partner inquiry page (DESIGN.md INQUIRY-1): the 2027 night ground with one
  * white card that holds the form, in the look of the homepage's white cards.
- * Only components under inquiry/ import this file. Deviates from LAYOUT-1,
+ * Only components under inquiry/ and newsletter/ import this file (the
+ * newsletter signup is the system's second page). Deviates from LAYOUT-1,
  * LAYOUT-3, COLOR-2, COMP-1, TYPE-1 and DEPTH-1 as INQUIRY-1 allows: the page
  * is its own form system.
  *
