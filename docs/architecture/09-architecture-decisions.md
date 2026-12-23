@@ -14,6 +14,7 @@
 | [0008](../decisions/0008-three-gsap-home-pass.md) | Three.js and GSAP for the 2027 homepage pass and intro | Proposed |
 | [0009](../decisions/0009-three-qhack-page.md) | Three.js and a second typeface for the Q-Hack page | Proposed |
 | [0010](../decisions/0010-three-history-page.md) | Three.js for the team history on /past-teams | Proposed |
+| [0011](../decisions/0011-newsletter-signup-endpoint.md) | Newsletter signup posts to the Q-Summit newsletter server | Accepted |
 
 > **ADR-0002 scope note:** ADR-0002's context describes access "scoped per collection and per field." The delivered model is per collection and per page global (see [section 8](08-concepts.md)); "per field" names a Payload capability, not what shipped. ADR-0002 stays accepted as written; this note reconciles it with the built system.
 >
@@ -26,7 +27,7 @@
 Implied by the stack decisions; each becomes an ADR PR when the work that needs it starts:
 
 - Edition rollover mechanism in the Payload schema (how a new year is created, how past years archive)
-- Form handling on a static site (contact or application forms, if ever needed)
+- Form handling on a static site (contact or application forms, if ever needed); the newsletter signup is decided in [ADR-0011](../decisions/0011-newsletter-signup-endpoint.md)
 - Media pipeline conventions (image sizes, hero/HLS video seeding into R2; Payload Media is images-only today)
 - Neon backup and export policy beyond point-in-time restore
 - Approval workflow depth (approval itself is decided): Payload built-in drafts + publish rights vs a dedicated review step per division

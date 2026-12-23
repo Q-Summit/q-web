@@ -1,0 +1,37 @@
+---
+// /newsletter: the Q-Summit newsletter signup (ADR-0011), drawn in the partner
+// inquiry's form system (DESIGN.md INQUIRY-1): the 2027 night ground under the
+// shared site header (COMP-6), the headline on the ground, one white card with
+// the form. The form posts to the Q-Summit newsletter server, which sends the
+// double opt-in confirmation mail. The URL is written once, as NEWSLETTER_PATH
+// in lib/newsletter-signup.ts (the footer links here).
+import Base from "../layouts/Base.astro";
+import InquiryPage from "../components/inquiry/InquiryPage.astro";
+import NewsletterSignup from "../components/newsletter/NewsletterSignup.astro";
+import { SIGNUP_COPY } from "../lib/newsletter-signup";
+
+const copy = SIGNUP_COPY.en;
+---
+
+<Base
+  title="Newsletter"
+  description="Programme highlights, new speakers and ticket phases of Q-Summit, straight to your inbox."
+  noindex
+>
+  {
+    /* noindex until the newsletter launches (the privacy policy names the
+       newsletter service, and the server's double opt-in is live). Remove
+       this prop then; the sitemap and the route table in lib/llms.ts follow
+       in the same change. */
+  }
+  <InquiryPage>
+    <div class="inq-intro">
+      <p class="u-eyebrow inq-eyebrow">{copy.eyebrow}</p>
+      <h1 class="inq-headline">
+        {copy.heading}
+        <span class="inq-headline-muted">{copy.headingMuted}</span>
+      </h1>
+    </div>
+    <NewsletterSignup />
+  </InquiryPage>
+</Base>
