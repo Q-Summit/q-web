@@ -8,6 +8,19 @@ export function currentPhase(phases: TicketPhases | undefined) {
 }
 
 /**
+ * "30% off" while a phase is on sale; undefined between two phases (onSale
+ * off) or without phases, so no ticket link promises a discount the shop
+ * does not give yet.
+ */
+export function saleOffer(
+  phases: TicketPhases | undefined,
+): string | undefined {
+  const active = currentPhase(phases);
+  if (!phases || !active || phases.onSale === false) return undefined;
+  return phases.discountLabel.replace("{discount}", String(active.discount));
+}
+
+/**
  * "Get your Early Bird ticket" while a phase is on sale; "See ticket
  * options" between two phases (onSale off), when nothing is on sale yet.
  */

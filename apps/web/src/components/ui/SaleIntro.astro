@@ -11,7 +11,7 @@
 //            after it ("then only 25% off"; home.client.ts runs it)
 //   coming   (phases.onSale off, between two phases) "Christmas Sale / is
 //            coming.", "25% off every ticket dropping soon. Missed the
-//            Early Bird? Your next chance is just around the corner.",
+//            Early Bird Sale? Your next chance is just around the corner.",
 //            no countdown, and the link reads "See ticket options"
 //
 // Phases, discounts and which phase is current come from the ticket
@@ -100,7 +100,7 @@ const titleChars = Math.max(10, ...titleLines.map((line) => line.length));
           <p class="sp-why">
             {coming
               ? previous
-                ? `Missed the ${previous.label}? Your next chance is just around the corner.`
+                ? `Missed the ${previous.label} Sale? Your next chance is just around the corner.`
                 : "Your chance is just around the corner."
               : "The earlier you book, the less you pay."}
           </p>

@@ -23,6 +23,7 @@
 // 2027 · Mannheim" and the ticket page's phase on sale).
 import { getPageContent, getSiteSettings } from "../../lib/content";
 import { TICKETS_HREF } from "../../lib/home-links";
+import { saleOffer } from "../../lib/sale";
 import "./home-theme.css";
 
 interface Props {
@@ -62,12 +63,7 @@ if (!edition || !dates || !city || offer === undefined) {
       new Date(home.event.endDate),
     );
   city ??= badge[2] ?? "Mannheim";
-  const phases = ticketCategories.phases;
-  const active = phases?.items.find((item) => item.key === phases.activeKey);
-  offer ??=
-    active && phases
-      ? phases.discountLabel.replace("{discount}", String(active.discount))
-      : undefined;
+  offer ??= saleOffer(ticketCategories.phases);
 }
 
 const socials = footer.socialLinks.filter((link) =>
