@@ -32,6 +32,7 @@ import {
   speakersForEdition,
 } from "../lib/content";
 import type { PageStat, Partner } from "../lib/content";
+import { saleOffer } from "../lib/sale";
 import {
   resolvePartnerLogoDisplay,
   type PartnerLogoMeta,
@@ -87,11 +88,7 @@ const participants = Number(
     .find((item) => /participant/i.test(item.label))
     ?.value?.replace(/[^0-9]/g, "") || 1500,
 );
-const activePhase = phases?.items.find((item) => item.key === phases.activeKey);
-const offer =
-  activePhase && phases
-    ? phases.discountLabel.replace("{discount}", String(activePhase.discount))
-    : undefined;
+const offer = saleOffer(phases);
 
 // The partner band stores each logo as the partner name shown on the live
 // site's slider; match those (case/punctuation-insensitive) against the real

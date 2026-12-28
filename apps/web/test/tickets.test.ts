@@ -16,6 +16,7 @@ import {
   statusLabel,
   statusOf,
 } from "../src/components/tickets/ticket-model";
+import { saleOffer } from "../src/lib/sale";
 
 const ALL = [
   "student",
@@ -138,6 +139,12 @@ describe("discount phases", () => {
 
   it("names no phase while the current one is only coming", () => {
     expect(salePriceLabel({ ...phases, onSale: false })).toBe("Current price");
+  });
+
+  it("offers a discount on ticket links only while a phase is on sale", () => {
+    expect(saleOffer(phases)).toBe("20% off");
+    expect(saleOffer({ ...phases, onSale: false })).toBeUndefined();
+    expect(saleOffer(undefined)).toBeUndefined();
   });
 });
 
